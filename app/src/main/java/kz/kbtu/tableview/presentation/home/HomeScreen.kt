@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kz.kbtu.tableview.domain.model.UserLocation
 import kz.kbtu.tableview.domain.model.Venue
 import kz.kbtu.tableview.domain.model.VenueCategory
@@ -53,6 +52,7 @@ import kz.kbtu.tableview.presentation.util.LOCATION_PERMISSION
 import kz.kbtu.tableview.presentation.util.findActivity
 import kz.kbtu.tableview.presentation.util.hasLocationPermission
 import kz.kbtu.tableview.presentation.util.openAppSettings
+import org.koin.androidx.compose.koinViewModel
 
 /**
  * Route = the only place that knows the ViewModel (and the Android permission dialog).
@@ -62,7 +62,7 @@ import kz.kbtu.tableview.presentation.util.openAppSettings
 fun HomeRoute(
     onVenueClick: (Int) -> Unit,
     onBookingsClick: () -> Unit,
-    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
+    viewModel: HomeViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current

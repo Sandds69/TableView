@@ -34,12 +34,16 @@ fun TableViewNavHost(
             )
         }
 
-        // The id travels in the route ("detail/7"); DetailViewModel reads it from SavedStateHandle.
+        // The id travels in the route ("detail/7"); we read it here and hand it to DetailRoute.
         composable(
             route = Routes.DETAIL,
             arguments = listOf(navArgument(Routes.ARG_VENUE_ID) { type = NavType.IntType }),
-        ) {
+        ) { backStackEntry ->
+            val venueId = checkNotNull(backStackEntry.arguments?.getInt(Routes.ARG_VENUE_ID)) {
+                "Missing navigation argument ${Routes.ARG_VENUE_ID}"
+            }
             DetailRoute(
+                venueId = venueId,
                 onBack = { navController.popBackStack() },
                 onBooked = {
                     // Replace the detail screen with "My bookings"; Back from there returns to Home.

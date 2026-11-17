@@ -1,11 +1,7 @@
 package kz.kbtu.tableview.presentation.detail
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,24 +9,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kz.kbtu.tableview.di.AppContainer
 import kz.kbtu.tableview.domain.repository.BookingRepository
 import kz.kbtu.tableview.domain.repository.VenueRepository
-import kz.kbtu.tableview.presentation.navigation.Routes
 
 /**
- * Detail screen ViewModel. The venue id arrives through [SavedStateHandle]:
- * Navigation puts the `venueId` route argument there automatically.
+ * Detail screen ViewModel. It asks for everything in its constructor:
+ * the repositories come from Koin, [venueId] is a parameter the screen passes
+ * (`koinViewModel { parametersOf(venueId) }`, see di/AppModule.kt).
  */
 class DetailViewModel(
-    savedStateHandle: SavedStateHandle,
+    private val venueId: Int,
     private val venueRepository: VenueRepository,
     private val bookingRepository: BookingRepository,
 ) : ViewModel() {
-
-    private val venueId: Int = checkNotNull(savedStateHandle[Routes.ARG_VENUE_ID]) {
-        "Missing navigation argument ${Routes.ARG_VENUE_ID}"
-    }
 
     private val _uiState = MutableStateFlow(DetailUiState())
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
@@ -92,18 +83,6 @@ class DetailViewModel(
             _uiState.update { it.copy(slotsLoading = true) }
             val slots = venueRepository.getTimeSlots(venue, dayOffset)
             _uiState.update { it.copy(slotsLoading = false, slots = slots) }
-        }
-    }
-
-    companion object {
-        val Factory = viewModelFactory {
-            initializer {
-                DetailViewModel(
-                    savedStateHandle = createSavedStateHandle(),
-                    venueRepository = AppContainer.venueRepository,
-                    bookingRepository = AppContainer.bookingRepository,
-                )
-            }
         }
     }
 }

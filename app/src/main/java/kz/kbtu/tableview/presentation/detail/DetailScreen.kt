@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kz.kbtu.tableview.presentation.preview.SampleData
 import kz.kbtu.tableview.domain.model.TimeSlot
 import kz.kbtu.tableview.domain.model.Venue
@@ -57,13 +56,17 @@ import kz.kbtu.tableview.presentation.preview.LightDarkPreviews
 import kz.kbtu.tableview.presentation.theme.Sizes
 import kz.kbtu.tableview.presentation.theme.Spacing
 import kz.kbtu.tableview.presentation.theme.TableViewTheme
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 import kz.kbtu.tableview.presentation.util.dayLabel
 
 @Composable
 fun DetailRoute(
+    venueId: Int,
     onBack: () -> Unit,
     onBooked: () -> Unit,
-    viewModel: DetailViewModel = viewModel(factory = DetailViewModel.Factory),
+    // Koin builds the ViewModel and passes venueId to the `viewModel { (venueId: Int) -> ... }` definition.
+    viewModel: DetailViewModel = koinViewModel { parametersOf(venueId) },
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

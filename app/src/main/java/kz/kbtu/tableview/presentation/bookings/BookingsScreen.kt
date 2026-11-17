@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kz.kbtu.tableview.domain.model.Booking
 import kz.kbtu.tableview.domain.model.VenueCategory
 import kz.kbtu.tableview.presentation.components.BookingCard
@@ -21,11 +20,12 @@ import kz.kbtu.tableview.presentation.components.TableViewTopBar
 import kz.kbtu.tableview.presentation.preview.LightDarkPreviews
 import kz.kbtu.tableview.presentation.theme.Spacing
 import kz.kbtu.tableview.presentation.theme.TableViewTheme
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun BookingsRoute(
     onBack: () -> Unit,
-    viewModel: BookingsViewModel = viewModel(factory = BookingsViewModel.Factory),
+    viewModel: BookingsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     BookingsScreen(

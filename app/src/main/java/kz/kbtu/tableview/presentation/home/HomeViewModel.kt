@@ -3,8 +3,6 @@ package kz.kbtu.tableview.presentation.home
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,14 +10,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kz.kbtu.tableview.di.AppContainer
 import kz.kbtu.tableview.domain.model.LocationPermissionException
 import kz.kbtu.tableview.domain.model.Venue
 import kz.kbtu.tableview.domain.model.VenueCategory
 import kz.kbtu.tableview.domain.repository.LocationRepository
 import kz.kbtu.tableview.domain.repository.VenueRepository
 
-/** Takes events from the screen, prepares [HomeUiState]. Survives rotation. */
+/**
+ * Takes events from the screen, prepares [HomeUiState]. Survives rotation.
+ * Asks for its repositories in the constructor; Koin provides them (see di/AppModule.kt).
+ */
 class HomeViewModel(
     private val repository: VenueRepository,
     private val locationRepository: LocationRepository,
@@ -168,11 +168,7 @@ class HomeViewModel(
         super.onCleared()
     }
 
-    companion object {
-        private const val TAG = "HomeViewModel"
-
-        val Factory = viewModelFactory {
-            initializer { HomeViewModel(AppContainer.venueRepository, AppContainer.locationRepository) }
-        }
+    private companion object {
+        const val TAG = "HomeViewModel"
     }
 }

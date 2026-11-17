@@ -10,7 +10,7 @@ digraph arch {
     detS  [label="DetailRoute -> DetailScreen", fillcolor="#A8F2C8"];
     bkS   [label="BookingsRoute -> BookingsScreen", fillcolor="#A8F2C8"];
     homeVM [label="HomeViewModel\nuiState: StateFlow<HomeUiState>\nvenuesState = Loading | Success(items) | Error(message)", fillcolor="#FFDCBE"];
-    detVM  [label="DetailViewModel\n(id from SavedStateHandle)", fillcolor="#FFDCBE"];
+    detVM  [label="DetailViewModel\n(id via parametersOf)", fillcolor="#FFDCBE"];
     bkVM   [label="BookingsViewModel", fillcolor="#FFDCBE"];
   }
 
@@ -19,16 +19,20 @@ digraph arch {
     model [label="domain/model\nVenue, TimeSlot, Booking,\nAppException (NoInternet, Server, Unknown)", fillcolor="#BFE9F8"];
     vRepo [label="domain/repository\nVenueRepository (interface)\ngetVenues(), getVenue(id), getTimeSlots()", fillcolor="#BFE9F8"];
     bRepo [label="domain/repository\nBookingRepository (interface)", fillcolor="#BFE9F8"];
+    lRepo [label="domain/repository\nLocationRepository (interface)\ngetCurrentLocation()", fillcolor="#BFE9F8"];
   }
 
   subgraph cluster_data {
     label="data"; fontname="DejaVu Sans"; style="rounded,dashed"; color="#1E6B4A";
     impl  [label="data/repository\nVenueRepositoryImpl\nAPI -> toDomain(); exceptions -> AppException", fillcolor="#E9F0EA"];
     bimpl [label="data/repository\nInMemoryBookingRepository", fillcolor="#E9F0EA"];
+    lImpl [label="data/location\nLocationRepositoryImpl", fillcolor="#E9F0EA"];
     api   [label="data/remote\nVenueApi (Retrofit)\nGET venues.json -> List<VenueDto>", fillcolor="#E9F0EA"];
   }
 
   server [label="API server\napi/venues.json on GitHub", shape=cylinder, fillcolor="#FFFFFF"];
+  gps    [label="Fused Location\n(coarse GPS)", shape=cylinder, fillcolor="#FFFFFF"];
+  koin   [label="di/  (Koin)\nnetworkModule: OkHttp, Retrofit, VenueApi\nappModule: repositories + ViewModels\nkoinViewModel() in the screens", shape=note, fillcolor="#FFF3C4", color="#8B5000"];
 
   homeS -> homeVM [label="events", color="#8B5000"];
   homeVM -> homeS [label="state", style=dashed];
@@ -42,5 +46,10 @@ digraph arch {
   bimpl -> bRepo [arrowhead=empty, style=dotted, label="implements"];
   impl -> api;
   api -> server [label="HTTPS"];
+  homeVM -> lRepo;
+  lImpl -> lRepo [arrowhead=empty, style=dotted, label="implements"];
+  lImpl -> gps;
+  koin -> impl [style=dotted, color="#8B5000", label="creates"];
+  koin -> homeVM [style=dotted, color="#8B5000", label="provides"];
   vRepo -> model [style=invis];
 }

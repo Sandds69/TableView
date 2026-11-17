@@ -34,13 +34,28 @@ https://raw.githubusercontent.com/<your-github-login>/TableView/main/api/venues.
 |---|---|---|
 | domain | `domain/model` | `Models.kt` (`Venue`, `VenueCategory`, `TimeSlot`, `Booking`), `Errors.kt` (`NoInternetException`, `ServerException`, `UnknownDataException`) |
 | domain | `domain/repository` | `VenueRepository` (`getVenues()`, `getVenue(id)`, `getTimeSlots()`), `BookingRepository`. No Retrofit, no Android. |
-| data | `data/remote` | `VenueApi` (Retrofit interface), `RetrofitClient`, `dto/VenueDto` |
+| data | `data/remote` | `VenueApi` (Retrofit interface), `dto/VenueDto` |
 | data | `data/repository` | `VenueRepositoryImpl` (calls the API, maps `VenueDto` -> `Venue` in `VenueMapper.kt`), `InMemoryBookingRepository` |
 | presentation | `presentation/home` | `HomeViewModel`, `HomeUiState` (`VenuesState`: `Loading` / `Success(items)` / `Error(message)`), `HomeScreen` (`when (state)`) |
 
 Full explanation, diagram and "trace one click": [`design/ARCHITECTURE.md`](design/ARCHITECTURE.md).
 
 ![Architecture](design/architecture.png)
+
+### Dependency injection (SIS6, Koin)
+
+No class builds its own dependencies: each one *asks* for them in its constructor and Koin provides them. All the building happens in one place, the `di/` package.
+
+| Module | Declares |
+|---|---|
+| `networkModule` (`di/NetworkModule.kt`) | `OkHttpClient`, `Retrofit`, `VenueApi`: each a `single` |
+| `appModule` (`di/AppModule.kt`) | `single<VenueRepository>`, `single<BookingRepository>`, `single<LocationRepository>`, and `viewModel { }` for `HomeViewModel`, `BookingsViewModel`, `DetailViewModel` |
+
+- `TableViewApp` (registered in the manifest) calls `startKoin { androidContext(...); modules(networkModule, appModule) }`.
+- `VenueRepositoryImpl(api: VenueApi)` and `HomeViewModel(repository, locationRepository)` get everything through the constructor.
+- Screens use `koinViewModel()`; the detail screen uses `koinViewModel { parametersOf(venueId) }` because the id is known only to the screen.
+- `KoinModulesTest` runs `appModule.verify(...)`, so a missing definition fails the test instead of crashing the app.
+- Study notes for the demo questions: [`docs/DI_NOTES.md`](docs/DI_NOTES.md).
 
 ### Test it (Wi-Fi off)
 
@@ -129,14 +144,16 @@ TableView/
         │   ├── res/                         drawables, themes, strings
         │   └── java/kz/kbtu/tableview/
         │       ├── MainActivity.kt          single Activity, lifecycle logs
-        │       ├── TableViewApp.kt          Application class
-        │       ├── di/AppContainer.kt       picks the repository implementations
+        │       ├── TableViewApp.kt          Application class: startKoin(...)
+        │       ├── di/                      Koin modules
+        │       │   ├── NetworkModule.kt     OkHttpClient, Retrofit, VenueApi (all `single`)
+        │       │   └── AppModule.kt         repositories bound to interfaces, ViewModels
         │       ├── domain/
         │       │   ├── model/               Models.kt, UserLocation.kt (distance), Errors.kt
         │       │   └── repository/          VenueRepository, BookingRepository, LocationRepository
         │       ├── data/
         │       │   ├── location/            LocationRepositoryImpl (Fused Location)
-        │       │   ├── remote/              VenueApi, RetrofitClient, dto/VenueDto
+        │       │   ├── remote/              VenueApi, dto/VenueDto
         │       │   └── repository/          VenueRepositoryImpl, VenueMapper, InMemoryBookingRepository
         │       └── presentation/
         │           ├── navigation/          Routes + NavHost
@@ -149,6 +166,7 @@ TableView/
         │           └── util/                DateLabels, DistanceFormat, PermissionUtils
         └── test/java/kz/kbtu/tableview/
             ├── data/repository/VenueRepositoryImplTest.kt
+            ├── di/KoinModulesTest.kt
             ├── domain/model/UserLocationTest.kt
             └── presentation/
                 ├── home/HomeViewModelTest.kt

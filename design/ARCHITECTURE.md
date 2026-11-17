@@ -9,14 +9,14 @@
 | presentation | `presentation/` | screens, ViewModels, theme, navigation | `domain` |
 | domain | `domain/model`, `domain/repository` | model classes, repository interfaces, our own exceptions | nothing (pure Kotlin: no Retrofit, no Android) |
 | data | `data/remote`, `data/repository` | Retrofit API, DTOs, repository implementations, mapper | `domain` |
-| di | `di/AppContainer.kt` | creates `VenueRepositoryImpl` and hands it out as `VenueRepository` | everything |
+| di | `di/NetworkModule.kt`, `di/AppModule.kt` | Koin modules: they create the objects and hand them out | everything |
 
-The ViewModels only know the **interfaces** from `domain`. Only `AppContainer` knows which implementation is used, so the data source can change without touching the screens.
+The ViewModels only know the **interfaces** from `domain` and ask for them in their constructors. Only the Koin modules in `di/` know which implementation is used, so the data source can change without touching the screens.
 
 ## The API call, step by step (SIS5)
 
 1. `VenueApi` (`data/remote`) is a Retrofit interface: `@GET("venues.json") suspend fun getVenues(): List<VenueDto>`.
-2. `RetrofitClient` builds Retrofit with `BuildConfig.API_BASE_URL` (set in `gradle.properties`) and Gson, and creates `VenueApi`.
+2. `networkModule` (Koin) builds `OkHttpClient`, then Retrofit with `BuildConfig.API_BASE_URL` (set in `gradle.properties`) and Gson, then creates `VenueApi`. All three are `single`.
 3. `VenueRepositoryImpl` (`data/repository`) implements `VenueRepository`: it calls `api.getVenues()`, then maps every `VenueDto` to a `Venue` with `toDomain()` (`VenueMapper.kt`).
 4. If something goes wrong, `safeCall` converts the library exception into ours: `IOException` -> `NoInternetException`, `HttpException` -> `ServerException(code)`, anything else -> `UnknownDataException`. Each has a user-ready message.
 5. `HomeViewModel` calls `repository.getVenues()` inside `viewModelScope.launch { try { ... } catch ... }` and sets `venuesState`.

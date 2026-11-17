@@ -1,0 +1,40 @@
+digraph flow {
+  rankdir=LR;
+  graph [fontname="DejaVu Sans", nodesep=0.5, ranksep=0.7, pad=0.3, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=12, shape=box, style="rounded,filled", fillcolor="#E9F0EA", color="#1E6B4A", penwidth=1.5];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#404943"];
+
+  start [label="App launch", shape=oval, fillcolor="#1E6B4A", fontcolor="white"];
+
+  subgraph cluster_home {
+    label="HOME  (list screen)"; fontname="DejaVu Sans"; style="rounded,dashed"; color="#1E6B4A";
+    loading [label="Loading\n(spinner)", fillcolor="#FFFFFF"];
+    content [label="Content\nsearch field + category chips\n+ list of venues"];
+    empty   [label="Empty state\n\"No places found\"", fillcolor="#FFDCBE"];
+    error   [label="Error state\nmessage + Retry button", fillcolor="#FFDAD6"];
+  }
+
+  detail [label="DETAIL\ndescription, tags, hours\nchoose day, time, guests", fillcolor="#A8F2C8"];
+  book   [label="Tap \"Book a table\"\n(saving...)", shape=box, fillcolor="#FFFFFF"];
+  bookings [label="MY BOOKINGS\nlist of reservations", fillcolor="#A8F2C8"];
+  nobook [label="Empty state\n\"No bookings yet\"", fillcolor="#FFDCBE"];
+
+  start -> loading;
+  loading -> content [label="data loaded"];
+  loading -> error   [label="API failed\n(no internet...)"];
+  error -> loading   [label="Retry"];
+  content -> content [label="search / filter /\nsort / favourite"];
+  content -> empty   [label="nothing matches"];
+  empty -> content   [label="Reset filters"];
+
+  content -> detail  [label="tap a venue card"];
+  detail -> content  [label="Back"];
+  detail -> book     [label="time chosen"];
+  book -> bookings   [label="saved"];
+
+  content -> bookings [label="calendar icon"];
+  bookings -> content [label="Back"];
+  bookings -> bookings [label="cancel booking"];
+  bookings -> nobook [label="last one cancelled"];
+  nobook -> content  [label="Browse places"];
+}

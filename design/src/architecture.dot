@@ -1,0 +1,46 @@
+digraph arch {
+  rankdir=LR;
+  graph [fontname="DejaVu Sans", nodesep=0.4, ranksep=0.9, pad=0.3, bgcolor="white"];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", color="#1E6B4A", penwidth=1.5];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#404943"];
+
+  subgraph cluster_pres {
+    label="presentation  (View + ViewModel)"; fontname="DejaVu Sans"; style="rounded,dashed"; color="#8B5000";
+    homeS [label="HomeRoute -> HomeScreen\nwhen(venuesState):\nLoading / Success / Error+Retry", fillcolor="#A8F2C8"];
+    detS  [label="DetailRoute -> DetailScreen", fillcolor="#A8F2C8"];
+    bkS   [label="BookingsRoute -> BookingsScreen", fillcolor="#A8F2C8"];
+    homeVM [label="HomeViewModel\nuiState: StateFlow<HomeUiState>\nvenuesState = Loading | Success(items) | Error(message)", fillcolor="#FFDCBE"];
+    detVM  [label="DetailViewModel\n(id from SavedStateHandle)", fillcolor="#FFDCBE"];
+    bkVM   [label="BookingsViewModel", fillcolor="#FFDCBE"];
+  }
+
+  subgraph cluster_domain {
+    label="domain  (pure Kotlin: no Retrofit, no Android)"; fontname="DejaVu Sans"; style="rounded,dashed"; color="#3B6470";
+    model [label="domain/model\nVenue, TimeSlot, Booking,\nAppException (NoInternet, Server, Unknown)", fillcolor="#BFE9F8"];
+    vRepo [label="domain/repository\nVenueRepository (interface)\ngetVenues(), getVenue(id), getTimeSlots()", fillcolor="#BFE9F8"];
+    bRepo [label="domain/repository\nBookingRepository (interface)", fillcolor="#BFE9F8"];
+  }
+
+  subgraph cluster_data {
+    label="data"; fontname="DejaVu Sans"; style="rounded,dashed"; color="#1E6B4A";
+    impl  [label="data/repository\nVenueRepositoryImpl\nAPI -> toDomain(); exceptions -> AppException", fillcolor="#E9F0EA"];
+    bimpl [label="data/repository\nInMemoryBookingRepository", fillcolor="#E9F0EA"];
+    api   [label="data/remote\nVenueApi (Retrofit)\nGET venues.json -> List<VenueDto>", fillcolor="#E9F0EA"];
+  }
+
+  server [label="API server\napi/venues.json on GitHub", shape=cylinder, fillcolor="#FFFFFF"];
+
+  homeS -> homeVM [label="events", color="#8B5000"];
+  homeVM -> homeS [label="state", style=dashed];
+  detS -> detVM [color="#8B5000"];
+  detVM -> detS [style=dashed];
+  bkS -> bkVM [color="#8B5000"];
+  bkVM -> bkS [style=dashed];
+
+  homeVM -> vRepo; detVM -> vRepo; detVM -> bRepo; bkVM -> bRepo;
+  impl -> vRepo [arrowhead=empty, style=dotted, label="implements"];
+  bimpl -> bRepo [arrowhead=empty, style=dotted, label="implements"];
+  impl -> api;
+  api -> server [label="HTTPS"];
+  vRepo -> model [style=invis];
+}

@@ -1,0 +1,227 @@
+[
+  {
+    "id": 1,
+    "name": "Silk Road Kitchen",
+    "category": "restaurant",
+    "description": "Modern Central Asian cuisine: slow-cooked lamb, hand-pulled noodles and a long tea menu in a calm, wooden interior.",
+    "address": "Abay Ave 150, Almaty",
+    "latitude": 43.242,
+    "longitude": 76.904,
+    "rating": 4.7,
+    "price_from": 6500,
+    "tables": 18,
+    "open_hour": 12,
+    "close_hour": 23,
+    "tags": [
+      "Kazakh",
+      "Family",
+      "Tea"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Nomad Grill",
+    "category": "restaurant",
+    "description": "Charcoal grill with big sharing platters. Loud, friendly and perfect for a group dinner.",
+    "address": "Dostyk Ave 89, Almaty",
+    "latitude": 43.2398,
+    "longitude": 76.956,
+    "rating": 4.5,
+    "price_from": 7800,
+    "tables": 24,
+    "open_hour": 12,
+    "close_hour": 24,
+    "tags": [
+      "Grill",
+      "Groups"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Apple Garden Bistro",
+    "category": "restaurant",
+    "description": "Light seasonal dishes, fresh pastries and a quiet courtyard under old apple trees.",
+    "address": "Zheltoksan St 45, Almaty",
+    "latitude": 43.2515,
+    "longitude": 76.939,
+    "rating": 4.6,
+    "price_from": 5200,
+    "tables": 14,
+    "open_hour": 9,
+    "close_hour": 22,
+    "tags": [
+      "Brunch",
+      "Terrace",
+      "Vegetarian"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Zhetysu Steakhouse",
+    "category": "restaurant",
+    "description": "Dry-aged beef from local farms, a serious wine list and attentive service for special evenings.",
+    "address": "Furmanov St 220, Almaty",
+    "latitude": 43.244,
+    "longitude": 76.945,
+    "rating": 4.8,
+    "price_from": 14500,
+    "tables": 12,
+    "open_hour": 17,
+    "close_hour": 24,
+    "tags": [
+      "Steak",
+      "Date night",
+      "Wine"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Alatau Terrace",
+    "category": "restaurant",
+    "description": "Rooftop restaurant with a view of the mountains. Book a window table at sunset.",
+    "address": "Al-Farabi Ave 77, Almaty",
+    "latitude": 43.218,
+    "longitude": 76.93,
+    "rating": 4.4,
+    "price_from": 9800,
+    "tables": 16,
+    "open_hour": 12,
+    "close_hour": 24,
+    "tags": [
+      "View",
+      "Cocktails",
+      "Terrace"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Baursak & Co",
+    "category": "restaurant",
+    "description": "Cozy all-day cafe with the softest baursaks in town and a very long breakfast menu.",
+    "address": "Panfilov St 98, Almaty",
+    "latitude": 43.256,
+    "longitude": 76.948,
+    "rating": 4.3,
+    "price_from": 3600,
+    "tables": 10,
+    "open_hour": 8,
+    "close_hour": 21,
+    "tags": [
+      "Breakfast",
+      "Budget",
+      "Cafe"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Green Cue Billiards",
+    "category": "billiards",
+    "description": "Twelve Russian pyramid and pool tables, bright lighting and a bar with snacks. Beginners welcome.",
+    "address": "Seifullin Ave 410, Almaty",
+    "latitude": 43.275,
+    "longitude": 76.942,
+    "rating": 4.6,
+    "price_from": 4000,
+    "tables": 12,
+    "open_hour": 12,
+    "close_hour": 24,
+    "tags": [
+      "Pool",
+      "Pyramid",
+      "Bar"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Corner Pocket Club",
+    "category": "billiards",
+    "description": "Quiet club for serious players: tournament-grade tables and a coaching corner on weekday evenings.",
+    "address": "Tole Bi St 59, Almaty",
+    "latitude": 43.248,
+    "longitude": 76.925,
+    "rating": 4.8,
+    "price_from": 5500,
+    "tables": 8,
+    "open_hour": 14,
+    "close_hour": 24,
+    "tags": [
+      "Tournaments",
+      "Coaching"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Kok-Tobe Pool Lounge",
+    "category": "billiards",
+    "description": "Lounge-style hall with sofas, cocktails and four pool tables. Great for a relaxed evening with friends.",
+    "address": "Satpayev St 30, Almaty",
+    "latitude": 43.237,
+    "longitude": 76.916,
+    "rating": 4.2,
+    "price_from": 4500,
+    "tables": 4,
+    "open_hour": 16,
+    "close_hour": 24,
+    "tags": [
+      "Lounge",
+      "Cocktails",
+      "Friends"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Eight Ball Lounge",
+    "category": "billiards",
+    "description": "Late-night pool hall with a jukebox, student discounts and a friendly crowd.",
+    "address": "Rozybakiev St 247, Almaty",
+    "latitude": 43.208,
+    "longitude": 76.895,
+    "rating": 4.1,
+    "price_from": 3000,
+    "tables": 10,
+    "open_hour": 12,
+    "close_hour": 24,
+    "tags": [
+      "Students",
+      "Budget",
+      "Pool"
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Snooker House Almaty",
+    "category": "billiards",
+    "description": "The only full-size snooker tables in the city. Booking by the hour, equipment included.",
+    "address": "Nauryzbay Batyr St 18, Almaty",
+    "latitude": 43.253,
+    "longitude": 76.957,
+    "rating": 4.7,
+    "price_from": 6000,
+    "tables": 3,
+    "open_hour": 15,
+    "close_hour": 24,
+    "tags": [
+      "Snooker",
+      "Premium"
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Chalk & Cue",
+    "category": "billiards",
+    "description": "Neighbourhood billiard bar with craft beer, board games and weekly league nights.",
+    "address": "Gogol St 111, Almaty",
+    "latitude": 43.25,
+    "longitude": 76.933,
+    "rating": 4.4,
+    "price_from": 3800,
+    "tables": 6,
+    "open_hour": 13,
+    "close_hour": 24,
+    "tags": [
+      "League",
+      "Craft beer",
+      "Board games"
+    ]
+  }
+]

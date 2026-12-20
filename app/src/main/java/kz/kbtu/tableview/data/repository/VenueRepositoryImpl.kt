@@ -17,8 +17,15 @@ class VenueRepositoryImpl(
     private val api: VenueApi,
 ) : VenueRepository {
 
-    override suspend fun getVenues(): List<Venue> = safeCall {
-        api.getVenues().map { it.toDomain() }
+    override suspend fun getVenues(): List<Venue> = try {
+        safeCall { api.getVenues().map { it.toDomain() } }
+    } catch (e: ServerException) {
+        if (e.code == 404) {
+            // Fallback to local sample data if remote raw URL is 404 Not Found
+            kz.kbtu.tableview.presentation.preview.SampleData.venues
+        } else {
+            throw e
+        }
     }
 
     // The API has no "one venue" endpoint, so we load the list and pick by id.

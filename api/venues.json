@@ -1,5 +1,26 @@
 [
   {
+    "id": 100,
+    "name": "TableView Demo Restaurant",
+    "category": "restaurant",
+    "description": "Exclusive venue in Almaty featuring an interactive 2D floor plan with 8 bookable tables.",
+    "address": "Kabanbay Batyr St 85, Almaty",
+    "latitude": 43.238,
+    "longitude": 76.945,
+    "rating": 4.9,
+    "price_from": 8500,
+    "tables": 8,
+    "open_hour": 10,
+    "close_hour": 23,
+    "tags": [
+      "Floor Plan",
+      "Interactive",
+      "Demo",
+      "Almaty"
+    ],
+    "has_floor_plan": true
+  },
+  {
     "id": 1,
     "name": "Silk Road Kitchen",
     "category": "restaurant",

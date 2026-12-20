@@ -56,6 +56,13 @@ fun BookingCard(
                     text = "${dayLabel(booking.dayOffset)} at ${booking.time}",
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                if (booking.tableNumber != null && booking.tableNumber > 0) {
+                    Text(
+                        text = "Table #${booking.tableNumber}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 Text(
                     text = if (booking.guests == 1) "1 guest" else "${booking.guests} guests",
                     style = MaterialTheme.typography.bodySmall,
@@ -79,8 +86,9 @@ private fun BookingCardPreview() {
     TableViewTheme {
         BookingCard(
             booking = Booking(
-                id = 1, venueId = 7, venueName = "Green Cue Billiards",
-                category = VenueCategory.BILLIARDS, dayOffset = 1, time = "19:00", guests = 4,
+                id = "1", venueId = 100, venueName = "TableView Demo Restaurant",
+                categoryName = VenueCategory.RESTAURANT.name, dayOffset = 1, time = "19:00", guests = 4,
+                tableNumber = 3,
             ),
             onCancelClick = {},
             modifier = Modifier.padding(Spacing.md),

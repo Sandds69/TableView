@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "78661804692",
+    "project_id": "tabletop-59d5f",
+    "storage_bucket": "tabletop-59d5f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:78661804692:android:bb0bd661b535195492ca81",
+        "android_client_info": {
+          "package_name": "com.company.Table"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9Lg1BXOR51qnJ732VG6I2f2gMgglLet8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:78661804692:android:5b25d8b0fd78fa5a92ca81",
+        "android_client_info": {
+          "package_name": "kz.kbtu.tableview"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9Lg1BXOR51qnJ732VG6I2f2gMgglLet8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

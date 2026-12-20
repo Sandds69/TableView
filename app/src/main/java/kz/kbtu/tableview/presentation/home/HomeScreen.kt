@@ -6,20 +6,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -31,6 +33,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
@@ -62,10 +67,16 @@ import org.koin.androidx.compose.koinViewModel
 fun HomeRoute(
     onVenueClick: (Int) -> Unit,
     onBookingsClick: () -> Unit,
+    onSignOutClick: () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
+    analytics: kz.kbtu.tableview.data.analytics.AnalyticsHelper = org.koin.compose.koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        analytics.logScreenView("HomeScreen")
+    }
 
     // The system permission dialog. Its result goes straight to the ViewModel.
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -86,7 +97,11 @@ fun HomeRoute(
         onCategorySelected = viewModel::onCategorySelected,
         onFavouritesFilterToggle = viewModel::onFavouritesFilterToggle,
         onSortToggle = viewModel::onSortToggle,
-        onFavouriteClick = viewModel::onFavouriteClick,
+        onFavouriteClick = { venueId ->
+            val isFav = venueId in uiState.favouriteIds
+            analytics.logFavouriteToggled(venueId, !isFav)
+            viewModel.onFavouriteClick(venueId)
+        },
         onResetFilters = viewModel::onResetFilters,
         onRetry = viewModel::onRetry,
         onNearMeClick = {
@@ -100,6 +115,7 @@ fun HomeRoute(
         onOpenSettings = { context.openAppSettings() },
         onVenueClick = onVenueClick,
         onBookingsClick = onBookingsClick,
+        onSignOutClick = onSignOutClick,
     )
 }
 
@@ -120,7 +136,33 @@ fun HomeScreen(
     onOpenSettings: () -> Unit = {},
     onVenueClick: (Int) -> Unit = {},
     onBookingsClick: () -> Unit = {},
+    onSignOutClick: () -> Unit = {},
 ) {
+    var showSignOutDialog by remember { mutableStateOf(false) }
+
+    if (showSignOutDialog) {
+        AlertDialog(
+            onDismissRequest = { showSignOutDialog = false },
+            title = { Text("Sign Out") },
+            text = { Text("Are you sure you want to sign out?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showSignOutDialog = false
+                        onSignOutClick()
+                    },
+                ) {
+                    Text("Sign Out", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSignOutDialog = false }) {
+                    Text("Cancel")
+                }
+            },
+        )
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -129,6 +171,9 @@ fun HomeScreen(
                 actions = {
                     IconButton(onClick = onBookingsClick) {
                         Icon(Icons.Filled.DateRange, contentDescription = "My bookings")
+                    }
+                    IconButton(onClick = { showSignOutDialog = true }) {
+                        Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Sign out")
                     }
                 },
             )
@@ -206,51 +251,56 @@ private fun HomeContent(
             shape = MaterialTheme.shapes.large,
         )
 
-        // Horizontal list of filters
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.xs),
+        // Row 1: Action filters [Near Me] and [Favorites]
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.md, vertical = Spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            item {
-                FilterChip(
-                    selected = nearMeActive || nearMe is NearMeState.Locating,
-                    onClick = onNearMeClick,
-                    label = { Text(if (nearMe is NearMeState.Locating) "Locating…" else "Near me") },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.LocationOn,
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize),
-                        )
-                    },
-                )
-            }
-            item {
-                FilterChip(
-                    selected = uiState.selectedCategory == null,
-                    onClick = { onCategorySelected(null) },
-                    label = { Text("All") },
-                )
-            }
-            items(VenueCategory.entries) { category ->
+            FilterChip(
+                selected = nearMeActive || nearMe is NearMeState.Locating,
+                onClick = onNearMeClick,
+                label = { Text(if (nearMe is NearMeState.Locating) "Locating…" else "Near me") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.LocationOn,
+                        contentDescription = null,
+                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                    )
+                },
+            )
+            FilterChip(
+                selected = uiState.onlyFavourites,
+                onClick = onFavouritesFilterToggle,
+                label = { Text("Favorites") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Filled.Favorite,
+                        contentDescription = null,
+                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                    )
+                },
+            )
+        }
+
+        // Row 2: Category filters [All] [Restaurants] [Billiards]
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            FilterChip(
+                selected = uiState.selectedCategory == null,
+                onClick = { onCategorySelected(null) },
+                label = { Text("All") },
+            )
+            VenueCategory.entries.forEach { category ->
                 FilterChip(
                     selected = uiState.selectedCategory == category,
                     onClick = { onCategorySelected(category) },
                     label = { Text(category.label) },
-                )
-            }
-            item {
-                FilterChip(
-                    selected = uiState.onlyFavourites,
-                    onClick = onFavouritesFilterToggle,
-                    label = { Text("Favourites") },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Filled.Favorite,
-                            contentDescription = null,
-                            modifier = Modifier.size(FilterChipDefaults.IconSize),
-                        )
-                    },
                 )
             }
         }

@@ -20,4 +20,5 @@ data class VenueDto(
     @SerializedName("open_hour") val openHour: Int,
     @SerializedName("close_hour") val closeHour: Int,
     val tags: List<String>?,
+    @SerializedName("has_floor_plan") val hasFloorPlan: Boolean? = null,
 )

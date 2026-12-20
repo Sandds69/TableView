@@ -1,7 +1,11 @@
 package kz.kbtu.tableview.di
 
 import android.content.Context
+import kz.kbtu.tableview.data.analytics.AnalyticsHelper
 import kz.kbtu.tableview.data.remote.VenueApi
+import kz.kbtu.tableview.domain.repository.AuthRepository
+import kz.kbtu.tableview.domain.repository.BookingRepository
+import kz.kbtu.tableview.domain.repository.FavouritesRepository
 import org.junit.Test
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.test.verify.verify
@@ -15,10 +19,16 @@ class KoinModulesTest {
 
     @Test
     fun `appModule can provide everything its classes ask for`() {
-        // Types that live outside appModule are declared as "extra":
-        //  - VenueApi comes from networkModule
-        //  - Context is registered by androidContext(this) in TableViewApp
-        //  - Int is the venueId parameter passed with parametersOf(...)
-        appModule.verify(extraTypes = listOf(VenueApi::class, Context::class, Int::class))
+        appModule.verify(
+            extraTypes = listOf(
+                VenueApi::class,
+                Context::class,
+                Int::class,
+                BookingRepository::class,
+                AuthRepository::class,
+                FavouritesRepository::class,
+                AnalyticsHelper::class,
+            ),
+        )
     }
 }

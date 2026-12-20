@@ -7,11 +7,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import kz.kbtu.tableview.domain.repository.AuthRepository
+import kz.kbtu.tableview.presentation.auth.LoginRoute
 import kz.kbtu.tableview.presentation.bookings.BookingsRoute
 import kz.kbtu.tableview.presentation.detail.DetailRoute
 import kz.kbtu.tableview.presentation.home.HomeRoute
+import org.koin.compose.koinInject
 
 object Routes {
+    const val LOGIN = "login"
     const val HOME = "home"
     const val BOOKINGS = "bookings"
 
@@ -24,13 +28,32 @@ object Routes {
 @Composable
 fun TableViewNavHost(
     navController: NavHostController = rememberNavController(),
+    authRepository: AuthRepository = koinInject(),
 ) {
-    NavHost(navController = navController, startDestination = Routes.HOME) {
+    val startDestination = if (authRepository.currentUserId != null) Routes.HOME else Routes.LOGIN
+
+    NavHost(navController = navController, startDestination = startDestination) {
+
+        composable(Routes.LOGIN) {
+            LoginRoute(
+                onLoginSuccess = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.LOGIN) { inclusive = true }
+                    }
+                },
+            )
+        }
 
         composable(Routes.HOME) {
             HomeRoute(
                 onVenueClick = { venueId -> navController.navigate(Routes.detail(venueId)) },
                 onBookingsClick = { navController.navigate(Routes.BOOKINGS) },
+                onSignOutClick = {
+                    authRepository.signOut()
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.HOME) { inclusive = true }
+                    }
+                },
             )
         }
 

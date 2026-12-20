@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import kz.kbtu.tableview.presentation.navigation.TableViewNavHost
 import kz.kbtu.tableview.presentation.theme.TableViewTheme
+import org.koin.compose.KoinContext
 
 class MainActivity : ComponentActivity() {
 
@@ -15,8 +16,10 @@ class MainActivity : ComponentActivity() {
         Log.d(TAG, "onCreate (${this.hashCode()}) savedInstanceState=${savedInstanceState != null}")
         enableEdgeToEdge()
         setContent {
-            TableViewTheme {
-                TableViewNavHost()
+            KoinContext {
+                TableViewTheme {
+                    TableViewNavHost()
+                }
             }
         }
     }

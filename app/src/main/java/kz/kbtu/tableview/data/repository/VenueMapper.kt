@@ -23,4 +23,5 @@ fun VenueDto.toDomain(): Venue = Venue(
     openHour = openHour,
     closeHour = closeHour,
     tags = tags.orEmpty(),
+    hasFloorPlan = hasFloorPlan ?: (id == 100 || name.contains("Demo", ignoreCase = true)),
 )

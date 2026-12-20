@@ -3,6 +3,9 @@ package kz.kbtu.tableview.presentation.home
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -14,6 +17,7 @@ import kz.kbtu.tableview.domain.model.TimeSlot
 import kz.kbtu.tableview.domain.model.UserLocation
 import kz.kbtu.tableview.domain.model.Venue
 import kz.kbtu.tableview.domain.model.VenueCategory
+import kz.kbtu.tableview.domain.repository.FavouritesRepository
 import kz.kbtu.tableview.domain.repository.LocationRepository
 import kz.kbtu.tableview.domain.repository.VenueRepository
 import kz.kbtu.tableview.presentation.preview.SampleData
@@ -50,6 +54,15 @@ private class FakeLocationRepository : LocationRepository {
     }
 }
 
+private class FakeFavouritesRepository : FavouritesRepository {
+    private val _favs = MutableStateFlow<Set<Int>>(emptySet())
+    override val favouriteIds: Flow<Set<Int>> = _favs
+
+    override suspend fun toggleFavourite(venueId: Int) {
+        _favs.update { if (venueId in it) it - venueId else it + venueId }
+    }
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
 
@@ -64,7 +77,8 @@ class HomeViewModelTest {
     private fun viewModel(
         venues: FakeVenueRepository = FakeVenueRepository(),
         location: FakeLocationRepository = FakeLocationRepository(),
-    ) = HomeViewModel(venues, location)
+        favourites: FakeFavouritesRepository = FakeFavouritesRepository(),
+    ) = HomeViewModel(venues, location, favourites)
 
     private fun HomeViewModel.items(): List<Venue> =
         (uiState.value.venuesState as VenuesState.Success).items
@@ -125,10 +139,12 @@ class HomeViewModelTest {
         advanceUntilIdle()
 
         viewModel.onFavouriteClick(4)
+        advanceUntilIdle()
         viewModel.onFavouritesFilterToggle()
         assertEquals(listOf(4), viewModel.items().map { it.id })
 
         viewModel.onFavouriteClick(4) // un-favourite
+        advanceUntilIdle()
         assertTrue(viewModel.items().isEmpty())
     }
 

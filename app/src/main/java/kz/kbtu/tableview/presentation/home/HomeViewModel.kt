@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import kz.kbtu.tableview.domain.model.LocationPermissionException
 import kz.kbtu.tableview.domain.model.Venue
 import kz.kbtu.tableview.domain.model.VenueCategory
+import kz.kbtu.tableview.domain.repository.FavouritesRepository
 import kz.kbtu.tableview.domain.repository.LocationRepository
 import kz.kbtu.tableview.domain.repository.VenueRepository
 
@@ -23,6 +24,7 @@ import kz.kbtu.tableview.domain.repository.VenueRepository
 class HomeViewModel(
     private val repository: VenueRepository,
     private val locationRepository: LocationRepository,
+    private val favouritesRepository: FavouritesRepository,
 ) : ViewModel() {
 
     // Private: only this class may change the state. The screen sees the read-only view below.
@@ -37,6 +39,15 @@ class HomeViewModel(
     init {
         Log.d(TAG, "init: ViewModel created ($this)")
         loadVenues()
+        observeFavourites()
+    }
+
+    private fun observeFavourites() {
+        viewModelScope.launch {
+            favouritesRepository.favouriteIds.collect { favourites ->
+                updateFilters { it.copy(favouriteIds = favourites) }
+            }
+        }
     }
 
     // ---- Events from the screen ---------------------------------------------------------
@@ -52,9 +63,10 @@ class HomeViewModel(
         it.copy(sortOrder = next)
     }
 
-    fun onFavouriteClick(venueId: Int) = updateFilters {
-        val favourites = if (venueId in it.favouriteIds) it.favouriteIds - venueId else it.favouriteIds + venueId
-        it.copy(favouriteIds = favourites)
+    fun onFavouriteClick(venueId: Int) {
+        viewModelScope.launch {
+            favouritesRepository.toggleFavourite(venueId)
+        }
     }
 
     fun onResetFilters() = updateFilters {
@@ -70,8 +82,8 @@ class HomeViewModel(
     fun onNearMeRequested() {
         if (_uiState.value.nearMe is NearMeState.Locating) return // already waiting for a location
         locationJob?.cancel()
+        _uiState.update { it.copy(nearMe = NearMeState.Locating) }
         locationJob = viewModelScope.launch {
-            _uiState.update { it.copy(nearMe = NearMeState.Locating) }
             try {
                 val location = locationRepository.getCurrentLocation()
                 // updateFilters re-runs withFilters(): it computes the distances and sorts by them
@@ -109,8 +121,8 @@ class HomeViewModel(
 
     private fun loadVenues() {
         loadJob?.cancel()
+        _uiState.update { it.copy(venuesState = VenuesState.Loading) }
         loadJob = viewModelScope.launch {
-            _uiState.update { it.copy(venuesState = VenuesState.Loading) }
             try {
                 allVenues = repository.getVenues()
                 _uiState.update { it.withFilters() } // sets Success(items)

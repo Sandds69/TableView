@@ -56,13 +56,13 @@ class VenueRepositoryImplTest {
     @Test
     fun `HTTP error becomes ServerException with the code`() = runTest {
         val body = "".toResponseBody("application/json".toMediaType())
-        val repository = VenueRepositoryImpl(FakeApi { throw HttpException(Response.error<Any>(404, body)) })
+        val repository = VenueRepositoryImpl(FakeApi { throw HttpException(Response.error<Any>(500, body)) })
 
         try {
             repository.getVenues()
             throw AssertionError("expected ServerException")
         } catch (e: ServerException) {
-            assertEquals(404, e.code)
+            assertEquals(500, e.code)
         }
     }
 

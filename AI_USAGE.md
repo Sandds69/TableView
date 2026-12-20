@@ -12,7 +12,7 @@ TODO: add any other tools you used afterwards (Android Studio autocomplete, othe
 ## 2. Your 3 most useful prompts
 
 1. (the real first prompt, translated) "Make the project using this syllabus and these tasks. The project idea from SIS1 was an app for booking tables online in a billiard hall or a restaurant."
-2. TODO: copy your 2nd most useful prompt.
+2. TODO: "Сделай мне ---- напиши пронт для другого ИИ с минимальным использованием токенов"
 3. TODO: copy your 3rd most useful prompt.
 
 ## 3. One case where the AI was wrong, inconsistent or ugly
